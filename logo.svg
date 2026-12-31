@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="ruanzhuLogoTitle ruanzhuLogoDesc">
+  <title id="ruanzhuLogoTitle">软著成稿</title>
+  <desc id="ruanzhuLogoDesc">深蓝色圆角方标，左侧是代码窗口，右侧是说明书页，右下有朱红印章，表示说明书与源代码对应。</desc>
+  <rect width="512" height="512" rx="112" fill="#16324A"/>
+  <rect x="78" y="118" width="214" height="276" rx="22" fill="#0E2436"/>
+  <rect x="78" y="118" width="214" height="46" rx="22" fill="#214864"/>
+  <rect x="78" y="142" width="214" height="22" fill="#214864"/>
+  <circle cx="104" cy="141" r="7" fill="#E07A5F"/>
+  <circle cx="126" cy="141" r="7" fill="#E9C46A"/>
+  <circle cx="148" cy="141" r="7" fill="#7DCEA0"/>
+  <rect x="104" y="188" width="118" height="12" rx="6" fill="#7FB3C8"/>
+  <rect x="104" y="216" width="154" height="12" rx="6" fill="#4F86A0"/>
+  <rect x="128" y="244" width="132" height="12" rx="6" fill="#7FB3C8"/>
+  <rect x="128" y="272" width="98" height="12" rx="6" fill="#4F86A0"/>
+  <rect x="104" y="300" width="146" height="12" rx="6" fill="#7FB3C8"/>
+  <rect x="104" y="328" width="86" height="12" rx="6" fill="#4F86A0"/>
+  <rect x="214" y="96" width="220" height="292" rx="18" fill="#F6F0E4"/>
+  <path d="M390 96h44v44z" fill="#E4D7C3"/>
+  <path d="M390 96v44h44" fill="none" stroke="#D3C3AE" stroke-width="4"/>
+  <rect x="246" y="148" width="132" height="16" rx="8" fill="#16324A"/>
+  <rect x="246" y="184" width="156" height="10" rx="5" fill="#C9BBA8"/>
+  <rect x="246" y="208" width="148" height="10" rx="5" fill="#C9BBA8"/>
+  <rect x="246" y="232" width="120" height="10" rx="5" fill="#C9BBA8"/>
+  <rect x="246" y="268" width="156" height="72" rx="10" fill="#E7DCCB"/>
+  <rect x="262" y="286" width="54" height="36" rx="6" fill="#D7C7B2"/>
+  <rect x="328" y="286" width="58" height="10" rx="5" fill="#C9BBA8"/>
+  <rect x="328" y="308" width="46" height="10" rx="5" fill="#C9BBA8"/>
+  <circle cx="372" cy="338" r="46" fill="#C0392B"/>
+  <circle cx="372" cy="338" r="34" fill="none" stroke="#F6F0E4" stroke-width="5"/>
+  <path d="M356 338h32M372 322v32" stroke="#F6F0E4" stroke-width="6" stroke-linecap="round"/>
+</svg>
