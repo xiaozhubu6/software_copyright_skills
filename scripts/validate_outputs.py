@@ -68,9 +68,12 @@ def main() -> None:
             errors.append("说明书正文未出现软件全称")
         if expected not in header_text(doc) and index["software"]["fullName"] not in header_text(doc):
             errors.append("说明书页眉未标注软件名称和版本号")
-        for token in ("说", "明", "书", "目录", "1 简介", "2 安装环境要求", "6 应用系统操作"):
+        for token in ("说", "明", "书", "目录", "1 简介", "1.1 系统介绍", "2 安装环境要求", "6 应用系统操作"):
             if token not in text:
                 errors.append(f"说明书未按模板写出: {token}")
+        for banned in ("软件开发的背景技术", "文字、软件操作界面截图", "数据图表相结合进行说明", "提供完整的界面截图"):
+            if banned in text:
+                errors.append(f"说明书仍含模板提示语: {banned}")
         if "TOC" not in doc.element.xml:
             errors.append("说明书缺少自动目录域")
         if len(doc.sections) < 3:

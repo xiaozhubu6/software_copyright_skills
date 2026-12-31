@@ -265,6 +265,12 @@ def main() -> None:
     manual_text = "\n".join(p.text for p in manual_doc.paragraphs)
     assert "说" in manual_text and "明" in manual_text and "书" in manual_text
     assert "1 简介" in manual_text
+    assert "1.1 系统介绍" in manual_text
+    assert "6 应用系统操作" in manual_text
+    assert "软件开发的背景技术" not in manual_text
+    assert "文字、软件操作界面截图" not in manual_text
+    assert "数据图表相结合进行说明" not in manual_text
+    assert "提供完整的界面截图" not in manual_text
     assert "2 安装环境要求" in manual_text
     assert "目录" in manual_text
     assert "TOC" in manual_doc.element.xml

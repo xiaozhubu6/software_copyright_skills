@@ -21,7 +21,7 @@ from docx_style import (
     set_run_font,
 )
 
-CHAPTER6_TITLE = "6 应用系统操作（文字、软件操作界面截图、数据图表相结合进行说明，提供完整的界面截图）"
+CHAPTER6_TITLE = "6 应用系统操作"
 CONTENT_WIDTH = 8640
 
 
@@ -255,7 +255,7 @@ def collect_toc_entries(index: dict, manual: dict) -> list[tuple[int, str]]:
     features = feature_map(index)
     entries = [
         (1, "1 简介"),
-        (2, "1.1 系统介绍（软件开发的背景技术）"),
+        (2, "1.1 系统介绍"),
         (1, "2 安装环境要求"),
         (2, "2.1 网络环境要求"),
         (2, "2.2 硬件环境要求"),
@@ -289,7 +289,7 @@ def add_body(doc: Document, index: dict, manual: dict, screenshot_root: Path) ->
     screens = screen_map(index)
 
     h1(doc, "1 简介")
-    h2(doc, "1.1 系统介绍（软件开发的背景技术）")
+    h2(doc, "1.1 系统介绍")
     body(doc, manual.get("intro") or "")
 
     h1(doc, "2 安装环境要求")
