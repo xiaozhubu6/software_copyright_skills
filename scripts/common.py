@@ -26,6 +26,7 @@ EXCLUDE_DIRS = {
     "__pycache__", ".pytest_cache", ".mypy_cache",
     "Pods", "DerivedData", ".gradle", ".dart_tool",
     "bin", "obj", "venv", ".venv", "env",
+    "tests", "test", "__tests__", "docs", "design", "examples",
 }
 
 SECRET_FILE_NAMES = {
@@ -109,6 +110,23 @@ def file_contains_secret(path: Path) -> bool:
 
 def read_text(path: Path) -> str:
     return path.read_text(encoding="utf-8", errors="ignore")
+
+
+def load_feature_source(root: Path, files: list[str]) -> str:
+    chunks: list[str] = []
+    for rel in files:
+        path = root / rel
+        chunks.append(rel)
+        chunks.append(path.name)
+        chunks.append(path.stem)
+        if path.is_file():
+            chunks.append(read_text(path))
+    return "\n".join(chunks)
+
+
+def symbol_in_source(source: str, symbol: str) -> bool:
+    token = (symbol or "").strip()
+    return bool(token) and token in source
 
 
 def count_lines(path: Path) -> int:

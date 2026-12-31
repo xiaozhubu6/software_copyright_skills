@@ -29,6 +29,21 @@ def set_run_font(run, east_asia: str, ascii_font: str, size_pt: float, bold: boo
     rfonts.set(qn("w:cs"), ascii_font)
 
 
+def set_paragraph_bottom_border(paragraph) -> None:
+    ppr = paragraph._p.get_or_add_pPr()
+    existing = ppr.find(qn("w:pBdr"))
+    if existing is not None:
+        ppr.remove(existing)
+    borders = OxmlElement("w:pBdr")
+    bottom = OxmlElement("w:bottom")
+    bottom.set(qn("w:val"), "single")
+    bottom.set(qn("w:sz"), "6")
+    bottom.set(qn("w:space"), "1")
+    bottom.set(qn("w:color"), "000000")
+    borders.append(bottom)
+    ppr.append(borders)
+
+
 def add_page_number(paragraph) -> None:
     run1 = paragraph.add_run()
     fld_begin = OxmlElement("w:fldChar")
@@ -124,4 +139,23 @@ def add_picture_or_placeholder(doc, image_path: Path | None, caption: str) -> No
 
 
 def source_template_path() -> Path:
-    return SKILL_ROOT / "templates" / "source.docx"
+    candidates = [
+        SKILL_ROOT / "template.docx",
+        SKILL_ROOT / "templates" / "original" / "source.docx",
+        SKILL_ROOT / "templates" / "source.docx",
+    ]
+    for path in candidates:
+        if path.exists():
+            return path
+    raise FileNotFoundError("缺少源程序模板 template.docx")
+
+
+def manual_template_doc_path() -> Path:
+    candidates = [
+        SKILL_ROOT / "说明书-模板.doc",
+        SKILL_ROOT / "templates" / "original" / "manual.doc",
+    ]
+    for path in candidates:
+        if path.exists():
+            return path
+    raise FileNotFoundError("缺少说明书模板 说明书-模板.doc")

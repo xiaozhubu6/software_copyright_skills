@@ -7,8 +7,10 @@ import argparse
 from pathlib import Path
 
 from docx import Document
+from docx.oxml.ns import qn
 
 from common import load_json, software_header
+from validate_manual import validate as validate_manual_draft
 
 
 def header_text(doc: Document) -> str:
@@ -16,7 +18,20 @@ def header_text(doc: Document) -> str:
     for section in doc.sections:
         for paragraph in section.header.paragraphs:
             texts.append(paragraph.text)
+        for node in section.header._element.iter(qn("w:t")):
+            if node.text:
+                texts.append(node.text)
+        if section.different_first_page_header_footer:
+            for paragraph in section.first_page_header.paragraphs:
+                texts.append(paragraph.text)
     return " ".join(texts)
+
+
+def paragraph_has_page_break(paragraph) -> bool:
+    for node in paragraph._p.iter(qn("w:br")):
+        if node.get(qn("w:type")) == "page":
+            return True
+    return False
 
 
 def main() -> None:
@@ -40,6 +55,12 @@ def main() -> None:
         if not path.exists():
             errors.append(f"缺少文件: {path.name}")
 
+    manual_json = out / "work" / "manual.json"
+    if not manual_json.exists():
+        errors.append("缺少 work/manual.json，无法核对说明书是否可走通")
+    else:
+        errors.extend(validate_manual_draft(index, load_json(manual_json)))
+
     if manual.exists():
         doc = Document(str(manual))
         text = "\n".join(p.text for p in doc.paragraphs)
@@ -47,23 +68,51 @@ def main() -> None:
             errors.append("说明书正文未出现软件全称")
         if expected not in header_text(doc) and index["software"]["fullName"] not in header_text(doc):
             errors.append("说明书页眉未标注软件名称和版本号")
+        for token in ("说", "明", "书", "目录", "1 简介", "2 安装环境要求", "6 应用系统操作"):
+            if token not in text:
+                errors.append(f"说明书未按模板写出: {token}")
+        if "TOC" not in doc.element.xml:
+            errors.append("说明书缺少自动目录域")
+        if len(doc.sections) < 3:
+            errors.append("说明书未将封面、目录和正文分页")
+        else:
+            body_header = doc.sections[-1].header._element.xml
+            if "PAGE" not in body_header:
+                errors.append("说明书正文页眉缺少页码")
+            if 'w:start="1"' not in doc.sections[-1]._sectPr.xml and "w:start='1'" not in doc.sections[-1]._sectPr.xml:
+                # python-docx may serialize start without quotes consistently
+                pg = doc.sections[-1]._sectPr.find(qn("w:pgNumType"))
+                if pg is None or pg.get(qn("w:start")) != "1":
+                    errors.append("说明书页码未从正文重新起编")
         for feature in index.get("features") or []:
             if feature["name"] not in text:
                 errors.append(f"说明书未覆盖索引功能: {feature['name']}")
+        step_headings = [p.text for p in doc.paragraphs if p.style and p.style.name == "Heading 3"]
+        expected_steps = len(index.get("features") or []) * 3
+        if len(step_headings) < expected_steps:
+            errors.append("说明书第 6 章步骤不足，外人无法按说明书走通主要功能")
+        if manual_json.exists():
+            draft = load_json(manual_json)
+            for operation in draft.get("operations") or []:
+                for step in operation.get("steps") or []:
+                    for label in step.get("uiLabels") or []:
+                        if label and label not in text:
+                            errors.append(f"说明书正文未写出界面文字: {label}")
 
     if source.exists():
         doc = Document(str(source))
+        blank_lines = [
+            p.text for p in doc.paragraphs
+            if not p.text.strip() and not paragraph_has_page_break(p)
+        ]
+        if blank_lines:
+            errors.append(f"源程序含空行: {len(blank_lines)}")
         nonempty = [p.text for p in doc.paragraphs if p.text.strip()]
         if len(nonempty) < 50 and index.get("sourcePlan", {}).get("totalLines", 0) >= 50:
             errors.append("源程序正文行数不足")
         if expected not in header_text(doc) and index["software"]["fullName"] not in header_text(doc):
             errors.append("源程序页眉未标注软件名称和版本号")
         joined = "\n".join(p.text for p in doc.paragraphs)
-        for rel in index.get("sourcePlan", {}).get("files") or []:
-            marker = f"===== {rel} ====="
-            # Front/back extraction may omit middle files; only require files that appear in submitted pages.
-            if marker in joined:
-                continue
         skipped = index.get("sourcePlan", {}).get("skippedSecretFiles") or []
         for rel in skipped:
             if rel in joined:

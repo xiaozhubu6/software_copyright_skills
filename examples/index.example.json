@@ -30,7 +30,7 @@
       "moduleId": "auth",
       "summary": "用户输入账号密码后进入首页",
       "files": ["src/auth.js", "src/main.js"],
-      "symbols": ["login"],
+      "symbols": ["login", "renderLogin"],
       "screenIds": ["login"]
     }
   ],

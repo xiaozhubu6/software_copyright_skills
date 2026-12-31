@@ -6,7 +6,16 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from common import FIELD_LIMITS, NAME_SUFFIXES, char_count, load_json, looks_like_secret_file, file_contains_secret
+from common import (
+    FIELD_LIMITS,
+    NAME_SUFFIXES,
+    char_count,
+    file_contains_secret,
+    load_feature_source,
+    load_json,
+    looks_like_secret_file,
+    symbol_in_source,
+)
 
 
 def fail(errors: list[str], message: str) -> None:
@@ -53,19 +62,32 @@ def validate(index: dict) -> list[str]:
         files = feature.get("files") or []
         if not files:
             fail(errors, f"功能 {fid} 缺少 files，无法与源码对应")
+        symbols = [item.strip() for item in (feature.get("symbols") or []) if str(item).strip()]
+        if not symbols:
+            fail(errors, f"功能 {fid} 缺少 symbols，无法证明该功能在代码里存在")
         if feature.get("moduleId") and feature.get("moduleId") not in module_ids:
             fail(errors, f"功能 {fid} 的 moduleId 不存在")
         for rel in files:
             path = root / rel
             if root.is_dir() and not path.exists():
                 fail(errors, f"功能 {fid} 引用了不存在的文件: {rel}")
-        for sid in feature.get("screenIds") or []:
+        if root.is_dir() and files:
+            source = load_feature_source(root, files)
+            missing_symbols = [item for item in symbols if not symbol_in_source(source, item)]
+            if missing_symbols:
+                fail(errors, f"功能 {fid} 的 symbols 未在对应源码中找到: {', '.join(missing_symbols)}")
+        screen_refs = feature.get("screenIds") or []
+        if not screen_refs:
+            fail(errors, f"功能 {fid} 缺少 screenIds，说明书无法按页面走通")
+        for sid in screen_refs:
             if sid not in screen_ids:
                 fail(errors, f"功能 {fid} 引用了不存在的页面: {sid}")
 
     for screen in screens:
         if screen.get("featureId") and screen.get("featureId") not in feature_ids:
             fail(errors, f"页面 {screen.get('id')} 的 featureId 不存在")
+        if not (screen.get("howToOpen") or "").strip():
+            fail(errors, f"页面 {screen.get('id')} 缺少 howToOpen，外人不知道如何进入")
 
     source_files = source_plan.get("files") or []
     if not source_files:

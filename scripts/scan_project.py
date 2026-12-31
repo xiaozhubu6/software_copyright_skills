@@ -66,35 +66,54 @@ def iter_files(root: Path):
         yield path
 
 
+def _read_json(path: Path) -> dict:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _package_deps(path: Path) -> dict:
+    data = _read_json(path)
+    deps = {}
+    deps.update(data.get("dependencies") or {})
+    deps.update(data.get("devDependencies") or {})
+    return deps
+
+
 def detect_frameworks(root: Path, manifests: list[str]) -> list[str]:
     found: list[str] = []
-    pkg = root / "package.json"
-    if pkg.exists():
-        try:
-            data = json.loads(pkg.read_text(encoding="utf-8"))
-        except json.JSONDecodeError:
-            data = {}
-        deps = {}
-        deps.update(data.get("dependencies") or {})
-        deps.update(data.get("devDependencies") or {})
-        mapping = {
-            "electron": "Electron",
-            "react-native": "React Native",
-            "expo": "Expo",
-            "next": "Next.js",
-            "nuxt": "Nuxt",
-            "react": "React",
-            "vue": "Vue",
-            "@angular/core": "Angular",
-            "svelte": "Svelte",
-            "vite": "Vite",
-            "express": "Express",
-            "koa": "Koa",
-            "electron-builder": "Electron",
-        }
+    mapping = {
+        "electron": "Electron",
+        "react-native": "React Native",
+        "expo": "Expo",
+        "next": "Next.js",
+        "nuxt": "Nuxt",
+        "react": "React",
+        "vue": "Vue",
+        "@angular/core": "Angular",
+        "svelte": "Svelte",
+        "vite": "Vite",
+        "express": "Express",
+        "koa": "Koa",
+        "electron-builder": "Electron",
+    }
+    package_files = [root / rel for rel in manifests if Path(rel).name == "package.json"]
+    if (root / "package.json").exists() and (root / "package.json") not in package_files:
+        package_files.append(root / "package.json")
+    for pkg in package_files:
+        deps = _package_deps(pkg)
         for key, label in mapping.items():
             if key in deps and label not in found:
                 found.append(label)
+    pyproject = root / "pyproject.toml"
+    if pyproject.exists():
+        text = pyproject.read_text(encoding="utf-8", errors="ignore").lower()
+        if "pywebview" in text and "pywebview" not in found:
+            found.append("pywebview")
+        if "fastapi" in text and "FastAPI" not in found:
+            found.append("FastAPI")
     if (root / "pubspec.yaml").exists() and "Flutter" not in found:
         found.append("Flutter")
     if (root / "go.mod").exists() and "Go Modules" not in found:
@@ -114,7 +133,10 @@ def detect_type(root: Path, frameworks: list[str], files: list[Path]) -> str:
         or (root / "ios").exists()
         or (root / "android").exists()
     )
-    desktop = "Electron" in frameworks or (root / "src-tauri").exists()
+    desktop = bool(
+        {"Electron", "pywebview"} & set(frameworks)
+        or (root / "src-tauri").exists()
+    )
     web = bool(
         {"React", "Vue", "Angular", "Svelte", "Next.js", "Nuxt", "Vite"} & set(frameworks)
         or "index.html" in names
@@ -141,16 +163,36 @@ def entry_hints(root: Path, files: list[Path]) -> list[str]:
     for rel in candidates:
         if (root / rel).exists():
             hints.append(rel)
-    pkg = root / "package.json"
-    if pkg.exists():
-        try:
-            data = json.loads(pkg.read_text(encoding="utf-8"))
-            scripts = data.get("scripts") or {}
-            for key in ("dev", "start", "serve"):
-                if key in scripts:
-                    hints.append(f"npm run {key} -> {scripts[key]}")
-        except json.JSONDecodeError:
-            pass
+    package_files = [root / "package.json"]
+    package_files.extend(sorted(root.glob("*/package.json")))
+    for pkg in package_files:
+        if not pkg.exists():
+            continue
+        data = _read_json(pkg)
+        scripts = data.get("scripts") or {}
+        prefix = "" if pkg.parent == root else f"{pkg.parent.relative_to(root).as_posix()}: "
+        for key in ("dev", "start", "serve"):
+            if key in scripts:
+                hints.append(f"{prefix}npm run {key} -> {scripts[key]}")
+    pyproject = root / "pyproject.toml"
+    if pyproject.exists():
+        text = pyproject.read_text(encoding="utf-8", errors="ignore")
+        in_scripts = False
+        for raw in text.splitlines():
+            line = raw.strip()
+            if line.startswith("[project.scripts]"):
+                in_scripts = True
+                continue
+            if in_scripts and line.startswith("["):
+                break
+            if in_scripts and "=" in line and not line.startswith("#"):
+                name = line.split("=", 1)[0].strip()
+                if name:
+                    hints.append(name)
+    if (root / "src").exists():
+        for path in sorted((root / "src").rglob("__main__.py")):
+            hints.append(path.relative_to(root).as_posix())
+            break
     return hints[:20]
 
 
