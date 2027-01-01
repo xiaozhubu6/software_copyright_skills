@@ -112,7 +112,5 @@ python3 scripts/validate_outputs.py /path/to/output
 ```text
 SKILL.md                 Agent 执行说明
 scripts/                 扫描、校验、抽取源程序、渲染 Word
-references/              申请要求、索引结构、说明书写法和流程
 templates/               说明书和源程序模板
-examples/index.example.json  索引示例
 ```

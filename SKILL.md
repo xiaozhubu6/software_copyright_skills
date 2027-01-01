@@ -27,7 +27,7 @@ python3 -m pip install -r scripts/requirements.txt
 - 截图失败时在手册中留 `【待补截图：页面名】`，请用户自行粘贴，不要中断其余材料。
 - 第一版只出 Word 和 Markdown，不出 PDF。
 
-详细字段见 [references/requirements.md](references/requirements.md)，索引结构见 [references/index-schema.md](references/index-schema.md)，说明书写法见 [references/manual-writing.md](references/manual-writing.md)，完整流程见 [references/workflow.md](references/workflow.md)。
+申请表字数、索引字段和说明书步骤见文末。
 
 ## 工作流程
 
@@ -77,7 +77,6 @@ python3 scripts/scan_project.py <项目根> -o <输出目录>/work/scan.json
 - `screens` 来自真实路由、窗口或页面，而不是想象中的菜单。每个主要功能都要有对应页面，并写清 `howToOpen`。
 - `sourcePlan.files` 只收自研源码，并尽量覆盖全部 `features[].files`。
 - `runtime` 各字段满足字数要求。
-- 可参考 [examples/index.example.json](examples/index.example.json)。
 
 此阶段不要打开用户项目里已有的说明书来“对照着写”。若 README 或包名能提供软件名称线索，只用于提出待确认的名称草案。
 
@@ -119,7 +118,7 @@ python3 scripts/validate_index.py <输出目录>/index.json
 
 ### 7. 按索引写可走通的说明书稿
 
-根据索引撰写 `<输出目录>/work/manual.json`。写之前先读 [references/manual-writing.md](references/manual-writing.md)。验收标准就是：外人能否按说明书把软件的主要功能实际走通，并且这些功能在代码里确实存在。
+根据索引撰写 `<输出目录>/work/manual.json`。验收标准就是：外人能否按说明书把软件的主要功能实际走通，并且这些功能在代码里确实存在。
 
 每个主要功能至少写 3 步：从哪里进入、具体操作、看到什么结果。步骤里必须写出界面上真实存在的按钮、菜单、输入框或命令，并写入 `uiLabels`。禁止用一句话概括代替操作，禁止写源码和界面里没有的按钮或功能。
 
@@ -218,3 +217,21 @@ python3 scripts/validate_outputs.py <输出目录>
 - 说明书稿校验失败：回到第 7 步，把功能改成外人可走通的操作步骤，并删掉源码中不存在的写法。
 - 申请表字数不符：改 `runtime` 或 `manual.functions` 后重跑第 7、10 步。
 - 截图失败：保留占位，继续生成 Word。占位不能代替操作步骤。
+
+## 索引字段
+
+`index.json` 至少包含 `software`、`project`、`modules`、`features`、`screens`、`sourcePlan`、`runtime`、`evidenceNotes`。
+
+- `software.fullName` 以软件、系统或平台结尾。
+- `features[].files` 和 `features[].symbols` 必须真实存在于源码中。
+- `screens[].howToOpen` 写清从哪里进入该页面。
+- `sourcePlan.files` 只收自研源码；密钥文件只记入 `skippedSecretFiles`。
+- `runtime` 覆盖开发/运行硬件、操作系统、开发工具、支撑软件、编程语言、开发目的、面向领域和技术特点。
+
+## 申请表字数
+
+汉字、字母、数字、空格和符号都计入。短字段一般为 4—50 字，编程语言 4—104 字，主要功能 500—1300 字，技术特点 4—100 字。
+
+## 说明书编写
+
+每个主要功能单独成节，至少写进入、操作、结果三步。步骤中的按钮、菜单、命令必须和源码、截图一致。写完后按这三句自检：外人能否找到入口并完成操作；说明书里的界面名称能否在源码或界面中找到；描述的结果是否就是该功能的真实行为。

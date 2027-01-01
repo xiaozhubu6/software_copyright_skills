@@ -1,8 +1,0 @@
-{
-  "name": "mini-archive",
-  "version": "1.0.0",
-  "description": "资料整理演示项目",
-  "scripts": {
-    "dev": "python3 -m http.server 4173"
-  }
-}
