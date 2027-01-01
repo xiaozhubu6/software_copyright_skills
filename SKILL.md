@@ -24,7 +24,7 @@ python3 -m pip install -r scripts/requirements.txt
 - 截图失败时在手册中留 `【待补截图：页面名】`，请用户自行粘贴，不要中断其余材料。
 - 第一版只出 Word 和 Markdown，不出 PDF。
 
-详细字段见 [references/requirements.md](references/requirements.md)，索引结构见 [references/index-schema.md](references/index-schema.md)，完整流程见 [references/workflow.md](references/workflow.md)。
+申请表字数、索引字段和说明书步骤见文末。
 
 ## 工作流程
 
@@ -72,7 +72,6 @@ python3 scripts/scan_project.py <项目根> -o <输出目录>/work/scan.json
 - `screens` 来自真实路由、窗口或页面，而不是想象中的菜单。
 - `sourcePlan.files` 只收自研源码，并尽量覆盖全部 `features[].files`。
 - `runtime` 各字段满足字数要求。
-- 可参考 [examples/index.example.json](examples/index.example.json)。
 
 此阶段不要打开用户项目里已有的说明书来“对照着写”。若 README 或包名能提供软件名称线索，只用于提出待确认的名称草案。
 
@@ -185,3 +184,21 @@ python3 scripts/validate_outputs.py <输出目录>
 - 索引校验失败：回到第 3 步，补上缺失的源码对应关系。
 - 申请表字数不符：改 `runtime` 或 `manual.functions` 后重跑第 7、9 步。
 - 截图失败：保留占位，继续生成 Word。
+
+## 索引字段
+
+`index.json` 至少包含 `software`、`project`、`modules`、`features`、`screens`、`sourcePlan`、`runtime`、`evidenceNotes`。
+
+- `software.fullName` 以软件、系统或平台结尾。
+- `features[].files` 必须真实存在于源码中。
+- `screens` 来自真实页面，截不到图时保持为空。
+- `sourcePlan.files` 只收自研源码；密钥文件不得进入该清单。
+- `runtime` 覆盖开发/运行硬件、操作系统、开发工具、支撑软件、编程语言、开发目的、面向领域和技术特点。
+
+## 申请表字数
+
+汉字、字母、数字、空格和符号都计入。短字段一般为 4—50 字，编程语言 4—104 字，主要功能 500—1300 字，技术特点 4—100 字。
+
+## 说明书编写
+
+每个主要功能写出进入、操作和结果。步骤中的按钮、菜单、命令必须和源码、截图一致。源码中不存在的功能不得写入说明书。

@@ -7,3 +7,8 @@ venv/
 output/
 tests/output-fixture/
 *.log
+
+# 测试、示例和说明文档只留本地，不进 GitHub
+tests/
+examples/
+references/
